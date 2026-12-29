@@ -3,7 +3,7 @@ const PHONE = '8 800 250-15-98';
 const CITY = 'Краснодар';
 
 const CATS = {
-  pump:  {name: 'Автобетононасосы', img: 'p124'},
+  pump:  {name: 'Автобетононасосы', img: 'p053'},
   lift:  {name: 'Автовышки', img: 'p174'},
   manip: {name: 'Манипуляторы', img: 'p146'},
   tral:  {name: 'Тралы', img: 'p089'},
@@ -163,7 +163,6 @@ const PF = [
   ['other', 'Вышки и погрузчики', [['p174', 'Автовышка на ISUZU'], ['p022', 'Фронтальный погрузчик'], ['p181', 'Экскаватор-погрузчик'], ['p177', 'Вилочный погрузчик']]],
 ];
 
-const WEEK = ['amur', 'sqs125', 'mg946', 'pumpx62'];
 
 const STEPS = [['Заявка', 'Тип техники, задачи, бюджет и сроки'], ['Подбор и договор', 'Модель, комплектация, цена и срок поставки'], ['Поставка', 'Выкуп на заводе, доставка, таможенное оформление'], ['Передача', 'ЭПТС и передача техники в Краснодаре']];
 
@@ -201,14 +200,14 @@ const plural = (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : n
 
 function card(m){
   return `<article class="card">
-    <a class="thumb" href="#/m/${m.id}">${img(m.imgs[0], m.name)}<span class="badge ${m.stock ? 'in' : 'ord'}">${m.stock ? 'В наличии' : 'Под заказ'}</span>${WEEK.includes(m.id) ? '<span class="badge wk">Предложение недели</span>' : ''}</a>
+    <a class="thumb" href="#/m/${m.id}">${img(m.imgs[0], m.name)}<span class="badge ${m.stock ? 'in' : 'ord'}">${m.stock ? 'В наличии' : 'Под заказ'}</span></a>
     <div class="card-b">
       <span class="cat">${CATS[m.cat].name}</span>
       <h3><a href="#/m/${m.id}">${m.name}</a></h3>
       <div class="chips">${m.chips.map(c => `<span>${c}</span>`).join('')}</div>
       <div class="card-f">
-        <div><div class="price">${m.price}<small>${isCny(m) ? rub(m) + ' · ' : ''}${m.stock ? 'с НДС · ' + CITY : 'с НДС · срок ' + m.lead}</small></div></div>
-        <button class="btn btn-dark" data-request="${m.id}" data-mode="${m.stock ? 'buy' : 'lead'}">${m.stock ? 'Заказать' : 'Узнать сроки'}</button>
+        <div><div class="price">${m.price}<small>${isCny(m) ? rub(m) + ' на <span data-rdate>' + RATE.d + '</span> · ' : ''}${m.stock ? 'с НДС · ' + CITY : 'с НДС · срок ' + m.lead}</small></div></div>
+        <button class="btn btn-dark" data-request="${m.id}" data-mode="${m.stock ? 'buy' : 'lead'}">${m.stock ? 'Получить КП' : 'Узнать сроки'}</button>
       </div>
     </div>
   </article>`;
@@ -229,7 +228,7 @@ function leadbox(title = 'Подберём технику под вашу зад
 
 function form(what = '', inline = false){
   const opts = ['Подобрать технику', ...M.map(m => m.name), ...ANY.map(a => a[1] + ' — под заказ')];
-  return `<form class="form" data-form>
+  return `<form class="form" data-form><small>Предпросмотр формы. Для заказа позвоните <a href="tel:88002501598">8 800 250-15-98</a>.</small>
     <div class="row"><input name="name" placeholder="Имя" required><input name="phone" type="tel" placeholder="Телефон" required></div>
     <select name="what">${opts.map(o => `<option${o === what ? ' selected' : ''}>${o}</option>`).join('')}</select>
     <textarea name="msg" placeholder="Задача, бюджет, сроки"></textarea>
@@ -246,29 +245,42 @@ const conds = () => `<div class="conds">
   <div class="cond"><h3>Документы</h3><p>Договор поставки, таможенная декларация, ЭПТС. Техника готова к постановке на учёт.</p></div>
 </div>`;
 
+const showcase = [
+  ['hero', 'Автобетононасосы', 'pump'],
+  ['p146', 'Манипуляторы', 'manip'],
+  ['p089', 'Тралы', 'tral']
+];
+
 function home(){
   const stock = M.filter(m => m.stock);
-  const order = ['pumpx62', 'pump56', 'sqs200', 'lift45'].map(id => M.find(m => m.id === id));
-  const week = WEEK.map(id => M.find(m => m.id === id));
-  return `<div class="hero" style="background-image:url(img/hero.jpg)"><div class="wrap hero-in">
-      <span class="tag">ООО «ФавАвто Трейд»</span>
-      <h1>Спецтехника из Китая — <em>в наличии</em> в Краснодаре и под заказ</h1>
-      <p>Автобетононасосы, автовышки, манипуляторы, тралы и погрузчики MGP. Привозим технику напрямую с заводов — с НДС, ЭПТС и гарантией поставки по договору.</p>
-      <div class="btns"><a class="btn btn-acc" href="#/catalog">Смотреть каталог</a><button class="btn btn-ghost" data-request="">Оставить заявку</button></div>
-      <div class="facts"><div><b>${plural(stock.length, 'машина', 'машины', 'машин')}</b><span>в наличии в Краснодаре</span></div><div><b>до 62 м</b><span>бетононасосы SANY и XCMG</span></div><div><b>30–60 дней</b><span>поставка под заказ</span></div><div><b>НДС · ЭПТС</b><span>полный пакет документов</span></div></div>
-  </div></div>
+  return `<div class="showcase">
+    <img class="scene" src="img/hero.jpg" alt="Автобетононасос" fetchpriority="high">
+    <div class="wrap intro">
+      <div class="eyebrow">Краснодар · Поставки с заводов Китая</div>
+      <h1>Спецтехника<br><em>из Китая</em></h1>
+      <p>В наличии на площадке в Краснодаре и под заказ. <br>Поставляем с НДС, ЭПТС или ЭПСМ.</p>
+      <div class="actions">
+        <a class="btn btn-acc" href="#/catalog/stock">В наличии · ${stock.length} <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#/order">Под заказ</a>
+      </div>
+      <div class="show-controls">
+        <a href="#/catalog/pump" aria-live="polite">Автобетононасосы</a>
+        <button data-step="-1" aria-label="Предыдущее фото">←</button>
+        <button data-step="1" aria-label="Следующее фото">→</button>
+      </div>
+    </div>
+  </div>
   <div class="wrap">
-    <section><div class="sec-head"><div><h2>Предложения недели</h2><p>Выбор менеджера: машины, которые стоит посмотреть в первую очередь</p></div><a class="more" href="#/catalog">Весь каталог</a></div>
-      <div class="grid g4">${week.map(card).join('')}</div></section>
-    <section><div class="sec-head"><div><h2>В наличии в Краснодаре</h2><p>Можно осмотреть и забрать сразу</p></div><a class="more" href="#/catalog/stock">Вся техника в наличии</a></div>
+    <section class="types"><div class="sec-head"><h2>Каталог техники</h2><a class="more" href="#/catalog">Все модели · ${M.length}</a></div>
+      <div class="cats">${Object.entries(CATS).map(([k,c]) => `<a class="cat-t" href="#/catalog/${k}">${img(c.img)}<div><b>${c.name}</b><span>${plural(byCat(k).length,'модель','модели','моделей')}</span></div></a>`).join('')}</div>
+    </section>
+    <section><div class="sec-head"><div><h2>В наличии в Краснодаре</h2><p>Запишитесь на осмотр техники на площадке</p></div><a class="more" href="#/catalog/stock">Всё в наличии</a></div>
       <div class="grid">${stock.map(card).join('')}</div></section>
-    <section><div class="sec-head"><div><h2>Каталог</h2><p>Модели с ценами и характеристиками</p></div><a class="more" href="#/catalog">Весь каталог</a></div>
-      <div class="cats">${Object.entries(CATS).map(([k, c]) => `<a class="cat-t" href="#/catalog/${k}">${img(c.img, c.name)}<div><b>${c.name}</b><span>${plural(byCat(k).length, 'модель', 'модели', 'моделей')}</span></div></a>`).join('')}</div></section>
-    <section><div class="sec-head"><div><h2>Под заказ</h2><p>Цены в юанях с НДС, оплата в рублях по курсу банка на день оплаты</p></div><a class="more" href="#/catalog/order">Все модели под заказ</a></div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${order.map(card).join('')}</div></section>
-    <section><div class="sec-head"><div><h2>Привезём любую спецтехнику</h2><p>Нет нужной модели в каталоге — подберём на заводе под вашу задачу</p></div><a class="more" href="#/order">Как заказать</a></div>
-      <div class="cats small">${ANY.map(([i, n]) => `<a class="cat-t" href="#/order" data-request="${n} — под заказ">${img(i, n)}<div><b>${n}</b></div></a>`).join('')}</div></section>
-    <section><div class="sec-head"><div><h2>Портфолио</h2><p>Техника, которую мы уже привезли и продали</p></div><a class="more" href="#/portfolio">Всё портфолио</a></div>
+    <section class="supply"><div><h2>Нужна другая модель?</h2><p>Подберём комплектацию на заводе, рассчитаем стоимость и срок поставки.</p></div>
+      <a class="btn btn-acc" href="#/catalog/order">Техника под заказ →</a>
+      <button class="btn btn-ghost" data-request="">Запросить подбор</button>
+    </section>
+    <section><div class="sec-head"><div><h2>Наши поставки</h2><p>Техника, которую мы уже привезли и продали</p></div><a class="more" href="#/portfolio">Все поставки</a></div>
       <div class="strip">${[['p124', 'Автобетононасос SANY'], ['p146', 'Манипулятор ISUZU GIGA'], ['p017', 'Бетоносмеситель'], ['p089', 'Трал AMUR'], ['p130', 'Седельные тягачи']].map(([i, n]) => `<a href="#/portfolio">${img(i, n)}<span>${n}</span></a>`).join('')}</div></section>
     <section><div class="sec-head"><div><h2>Как проходит поставка под заказ</h2></div></div>${steps()}</section>
     <section><div class="sec-head"><div><h2>Условия</h2></div></div>${conds()}</section>
@@ -276,17 +288,26 @@ function home(){
   ${leadbox()}`;
 }
 
-function catalog(f = 'all'){
-  const t = TAGS[f];
-  const list = t ? M.filter(t.f) : f === 'all' ? M : f === 'stock' ? M.filter(m => m.stock) : f === 'order' ? M.filter(m => !m.stock) : byCat(f);
-  const title = t ? t.n : CATS[f] ? CATS[f].name : f === 'stock' ? 'В наличии в Краснодаре' : f === 'order' ? 'Под заказ' : 'Каталог спецтехники';
-  seo(`${title} — купить в Краснодаре, цены`, `${title}: ${plural(list.length, 'модель', 'модели', 'моделей')} с ценами и характеристиками. В наличии в Краснодаре и под заказ из Китая.`);
-  const tab = (k, n, c) => `<a href="#/catalog${k === 'all' ? '' : '/' + k}" class="${f === k ? 'on' : ''}">${n}<small>${c}</small></a>`;
-  return phero(`<a href="#/catalog">Каталог</a>${f !== 'all' ? ' / ' + title : ''}`, title, 'Цены с НДС, в рублях или юанях; оплата в рублях по курсу банка поставщика на день оплаты.') +
+function catalog(f = 'all', category = ''){
+  const tag = Object.hasOwn(TAGS,f) ? TAGS[f] : null;
+  const state = ['stock','order'].includes(f) ? f : 'all';
+  const cat = Object.hasOwn(CATS,f) ? f : Object.hasOwn(CATS,category) ? category : '';
+  const available = (m,s) => s === 'all' || Boolean(m.stock) === (s === 'stock');
+  const base = M.filter(m => !cat || m.cat === cat);
+  const list = tag ? M.filter(tag.f) : base.filter(m => available(m,state));
+  const title = tag?.n || CATS[cat]?.name || ({stock:'В наличии в Краснодаре',order:'Техника под заказ',all:'Каталог техники'})[state];
+  seo(title + ' — ФавАвто', title + ' в Краснодаре. Цены с НДС и характеристики.');
+  const link = (s,c) => '#/catalog' + (s === 'all' ? '' : '/' + s) + (c ? '/' + c : '');
+  return phero('<a href="#/catalog">Каталог</a>',title,'') +
   `<div class="wrap">
-    <div class="filters">${tab('all', 'Все', M.length)}${tab('stock', 'В наличии', M.filter(m => m.stock).length)}${tab('order', 'Под заказ', M.filter(m => !m.stock).length)}<span class="sep"></span>${Object.entries(CATS).map(([k, c]) => tab(k, c.name, byCat(k).length)).join('')}</div>
-    <div class="tags"><span>Популярное:</span>${Object.entries(TAGS).map(([k, x]) => `<a href="#/catalog/${k}" class="${f === k ? 'on' : ''}">${x.n}</a>`).join('')}</div>
-    <div class="grid">${list.map(card).join('')}</div>
+    <div class="filters availability">${Object.entries({all:'Все',stock:'В наличии',order:'Под заказ'}).map(([k,n]) =>
+      `<a href="${link(k,cat)}" class="${!tag && state === k ? 'on' : ''}">${n}<small>${base.filter(m => available(m,k)).length}</small></a>`).join('')}</div>
+    <div class="filters kinds">${Object.entries({'':{name:'Все типы'},...CATS}).map(([k,c]) =>
+      `<a href="${link(state,k)}" class="${!tag && cat === k ? 'on' : ''}">${c.name}</a>`).join('')}</div>
+    <details class="picks" ${tag ? 'open' : ''}><summary>Популярные подборки</summary>
+      <div class="tags">${Object.entries(TAGS).map(([k,x]) => `<a href="#/catalog/${k}" class="${f === k ? 'on' : ''}">${x.n}</a>`).join('')}</div>
+    </details>
+    ${list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<p>С такими условиями моделей нет. <a class="more" href="${link('all',cat)}">Все модели категории</a></p>`}
     <section><div class="sec-head"><div><h2>Нет нужной модели?</h2><p>Привезём под заказ любую спецтехнику — подберём завод, комплектацию и срок</p></div><a class="more" href="#/order">Заказать подбор</a></div></section>
   </div>
   ${leadbox('Подберём модель под задачу')}`;
@@ -305,18 +326,18 @@ function machine(id){
   `<div class="wrap">
     <div class="mach">
       <div>
-        <div class="gal-main">${img(m.imgs[0], m.name, 'gm')}</div>
-        ${m.imgs.length > 1 ? `<div class="gal-th">${m.imgs.map((i, k) => `<button class="${k ? '' : 'on'}" data-gal="${i}">${img(i, '')}</button>`).join('')}</div>` : ''}
+        <button class="gal-main" aria-label="Увеличить фото" data-zoom="${m.imgs[0]}">${img(m.imgs[0], m.name, 'gm')}</button>
+        ${m.imgs.length > 1 ? `<div class="gal-th">${m.imgs.map((i, k) => `<button class="${k ? '' : 'on'}" aria-label="Фото ${k + 1}" data-gal="${i}">${img(i, '')}</button>`).join('')}</div>` : ''}
         ${m.example ? '<p class="muted" style="font-size:14px">Фото для примера — аналогичная техника из поставок.</p>' : ''}
       </div>
       <div class="mach-side">
         <span class="status ${m.stock ? 'in' : 'ord'}">${m.stock ? 'В наличии · ' + CITY : 'Под заказ · срок ' + m.lead}</span>
         <div class="keys">${m.keys.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
         <div class="buy">
-          <div class="price">${m.price}<small>с НДС${isCny(m) ? ` · ${rub(m)} по курсу ЦБ ${rateTxt()}` : ''}</small></div>
+          <div class="price">${m.price}<small>с НДС${isCny(m) ? ` · ${rub(m)} по курсу ЦБ ${rateTxt()} на <span data-rdate>${RATE.d}</span>` : ''}</small></div>
           <div class="pnote">Цена зависит от комплектации${isCny(m) ? ' и курса юаня' : ''}</div>
           <p>${m.stock ? (m.price.endsWith('¥') ? 'Оплата в рублях по курсу банка поставщика на день оплаты. ' : 'Цена в рублях. ') + 'Осмотр на площадке в Краснодаре по записи.' : 'Оплата в рублях по курсу банка поставщика на день оплаты. Срок и этапы оплаты фиксируем в договоре.'}</p>
-          ${m.stock ? `<button class="btn btn-acc" data-request="${m.id}" data-mode="buy">Заказать</button><button class="btn btn-line" data-request="${m.id}" data-mode="visit">Записаться на осмотр</button>` : `<button class="btn btn-acc" data-request="${m.id}" data-mode="lead">Узнать сроки поставки</button>`}
+          ${m.stock ? `<button class="btn btn-acc" data-request="${m.id}" data-mode="buy">Получить КП</button><button class="btn btn-line" data-request="${m.id}" data-mode="visit">Записаться на осмотр</button>` : `<button class="btn btn-acc" data-request="${m.id}" data-mode="lead">Узнать сроки поставки</button>`}
           <a class="btn btn-line" href="tel:88002501598">${PHONE}</a>
         </div>
         ${m.note ? `<div class="note" style="margin-top:14px">${m.note}</div>` : ''}
@@ -372,34 +393,52 @@ function seo(title, desc){
 
 function route(){
   seo('Спецтехника из Китая в Краснодаре — в наличии и под заказ', 'Автобетононасосы, автовышки, манипуляторы, тралы и погрузчики MGP в наличии в Краснодаре и под заказ из Китая. Цены с НДС, ЭПТС.');
-  const [, page = '', arg] = location.hash.split('/');
-  const pages = {'': home, catalog: () => catalog(arg || 'all'), m: () => machine(arg), order, portfolio: () => portfolio(arg || 'all'), contacts};
+  const [, page = '', arg, category] = location.hash.split('/');
+  const pages = {'': home, catalog: () => catalog(arg || 'all', category), m: () => machine(arg), order, portfolio: () => portfolio(arg || 'all'), contacts};
   $('#app').innerHTML = (pages[page] || home)();
   const nav = page === 'catalog' && arg === 'stock' ? 'stock' : page === 'm' ? 'catalog' : page;
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
   $('#nav').classList.remove('open');
   $('#modal').hidden = true;
-  window.scrollTo(0, 0);
+  const quick = $('.quick button');
+  const item = page === 'm' && M.find(m => m.id === arg);
+  quick.dataset.request = item ? item.id : '';
+  quick.dataset.mode = item ? (item.stock ? 'buy' : 'lead') : '';
+  quick.textContent = item ? (item.stock ? 'Получить КП' : 'Узнать сроки') : 'Подобрать технику';
+  window.scrollTo({top:0,behavior:'instant'});
 }
 
-const MODES = {buy: 'Заказать технику', visit: 'Запись на осмотр', lead: 'Узнать сроки поставки', call: 'Заказать звонок'};
+const MODES = {buy: 'Запросить коммерческое предложение', visit: 'Запись на осмотр', lead: 'Узнать сроки поставки', call: 'Заказать звонок'};
 function openModal(what, mode){
   const m = M.find(x => x.id === what);
   const name = m ? m.name : what;
   $('#modal').classList.remove('lightbox');
   $('.modal-box').innerHTML = `<button class="modal-x" data-close aria-label="Закрыть">×</button>
     <h3 id="mtitle">${MODES[mode] || 'Заявка на технику'}</h3>
-    <p class="muted">${mode === 'call' ? 'Оставьте телефон — перезвоним в течение рабочего дня.' : name || 'Перезвоним в течение рабочего дня, подберём технику и посчитаем цену.'}</p>${mode === 'call' ? `<form class="form" data-form><input name="name" placeholder="Имя"><input name="phone" type="tel" placeholder="Телефон" required><button class="btn btn-acc">Перезвоните мне</button><small>Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</small></form>` : form(name)}`;
+    <p class="muted">${mode === 'call' ? 'Оставьте телефон — перезвоним в течение рабочего дня.' : name || 'Перезвоним в течение рабочего дня, подберём технику и посчитаем цену.'}</p>${mode === 'call' ? `<form class="form" data-form><small>Предпросмотр формы. Для заказа позвоните <a href="tel:88002501598">8 800 250-15-98</a>.</small><input name="name" placeholder="Имя"><input name="phone" type="tel" placeholder="Телефон" required><button class="btn btn-acc">Перезвоните мне</button><small>Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</small></form>` : form(name)}`;
   $('#modal').hidden = false;
 }
 
 document.addEventListener('click', e => {
+  const arrow = e.target.closest('[data-step]');
+  if (arrow){
+    const scene = $('.scene');
+    const i = (Number(scene.dataset.index || 0) + Number(arrow.dataset.step) + showcase.length) % showcase.length;
+    const [file, name, cat] = showcase[i];
+    scene.dataset.index = i;
+    scene.src = `img/${file}.jpg`;
+    scene.alt = name;
+    const link = $('.show-controls a');
+    link.href = '#/catalog/' + cat;
+    link.textContent = name;
+    return;
+  }
   const r = e.target.closest('[data-request]');
   if (r){ e.preventDefault(); openModal(r.dataset.request, r.dataset.mode); return; }
   const tb = e.target.closest('[data-tab]');
   if (tb){ document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b === tb)); document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tb.dataset.tab); return; }
   const g = e.target.closest('[data-gal]');
-  if (g){ $('.gm').src = `img/${g.dataset.gal}.jpg`; document.querySelectorAll('[data-gal]').forEach(b => b.classList.toggle('on', b === g)); return; }
+  if (g){ $('.gal-main').dataset.zoom = g.dataset.gal; $('.gm').src = `img/${g.dataset.gal}.jpg`; document.querySelectorAll('[data-gal]').forEach(b => b.classList.toggle('on', b === g)); return; }
   const z = e.target.closest('[data-zoom]');
   if (z){ $('#modal').classList.add('lightbox'); $('.modal-box').innerHTML = `<button class="modal-x" data-close style="color:#fff">×</button>${img(z.dataset.zoom, '')}`; $('#modal').hidden = false; return; }
   if (e.target.matches('[data-close]') || e.target.id === 'modal'){
@@ -411,21 +450,33 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   if (!e.target.matches('[data-form]')) return;
   e.preventDefault();
-  e.target.innerHTML = '<div class="ok">Спасибо! Заявка принята — перезвоним в течение рабочего дня.<br><small style="color:inherit;font-weight:400">Прототип: отправка заявок будет настроена после выбора канала.</small></div>';
+  e.target.innerHTML = '<div class="ok">Заявка не отправлена. Для связи позвоните <a href="tel:88002501598">8 800 250-15-98</a>.<br><small style="color:inherit;font-weight:400">Прототип: отправка заявок будет настроена после выбора канала.</small></div>';
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').hidden = true; });
-// превью: переключатель вариантов логотипа (logos.js), выбор запоминается; ?logo=N в адресе
+// Параметр ?logo=N сохраняет прямые ссылки на старые и новые варианты.
 function setLogo(i){
   document.querySelectorAll('[data-logo]').forEach(el => el.innerHTML = siteLogo(V[i], el.dataset.logo === '1'));
   $('#fav').href = favicon(V[i]);
   document.querySelectorAll('[data-lg]').forEach(b => b.classList.toggle('on', +b.dataset.lg === i));
-  try { localStorage.setItem('fw-logo', i); } catch (e) {}
+  if (previewLogo) {
+    const url = new URL(location.href);
+    url.searchParams.set('logo', i + 1);
+    history.replaceState(null, '', url);
+  }
 }
-$('#lsw-b').innerHTML = V.map((v, i) => `<button data-lg="${i}" title="${v.t}">${i + 1}</button>`).join('');
-document.addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b) setLogo(+b.dataset.lg); });
-let lg = +(new URLSearchParams(location.search).get('logo') || 0) - 1;
-if (!(lg >= 0 && lg < V.length)) { try { lg = +localStorage.getItem('fw-logo') || 0; } catch (e) { lg = 0; } }
-setLogo(lg >= 0 && lg < V.length ? lg : 0);
+const requestedLogo = new URLSearchParams(location.search).get('logo');
+const previewLogo = requestedLogo !== null;
+$('#lsw').hidden = !previewLogo;
+const defaultLogo = V.indexOf(concepts[0]);
+if (previewLogo) {
+  const group = +requestedLogo > 0 && +requestedLogo <= defaultLogo ? V.slice(0, defaultLogo) : concepts;
+  $('#lsw-b').innerHTML = group.map(v => {
+    const i = V.indexOf(v);
+    return `<button data-lg="${i}" title="${v.t}" aria-label="${v.t}">${i + 1}</button>`;
+  }).join('');
+  document.addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (b) setLogo(+b.dataset.lg); });
+}
+setLogo(V[+requestedLogo - 1] ? +requestedLogo - 1 : defaultLogo);
 window.addEventListener('hashchange', route);
 route();
 fetch('https://www.cbr-xml-daily.ru/daily_json.js').then(r => r.json()).then(j => {

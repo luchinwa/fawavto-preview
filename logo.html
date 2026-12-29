@@ -34,26 +34,32 @@ h1{font-size:clamp(28px,4vw,40px);margin:0 0 8px;font-weight:800}
 .warn{background:#fff8e1;border:1px solid #f6dc8a;border-radius:12px;padding:14px 18px;font-size:14.5px;color:#5f4b00;margin-bottom:28px}
 @media (max-width:860px){.v-body{grid-template-columns:1fr 1fr}.hdr nav{display:none}}
 @media (max-width:520px){.wrap{padding:28px 16px 48px}.v-body{grid-template-columns:1fr;padding:16px}.hdr .ph{display:none}}
+.v-head a,summary{margin-left:auto;color:var(--ink);font-weight:700;cursor:pointer}
+summary{padding:16px 0}
+.tile svg{min-width:0}
+@media(max-width:1030px){.hdr nav,.hdr .b{display:none}.hdr{justify-content:space-between}}
+@media(max-width:600px){.hdr{display:none}.v-head a{font-size:14px}.v-head{padding:16px;gap:8px}.tile{padding:16px 8px;min-height:96px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Логотип ФавАвто — варианты</h1>
-  <p class="lead">Пять направлений для сайта спецтехники. Каждый вариант показан в шапке сайта, на светлом и тёмном фоне, на жёлтом и как иконка. Посмотреть любой вариант прямо на сайте можно <a href="./" style="color:inherit;font-weight:600">в превью</a> — переключатель внизу экрана. Выберите направление — доработаем его и сделаем финальные файлы (SVG, PNG, фавикон).</p>
-  <div class="warn">Название пишем кириллицей «ФавАвто». Латиница «FAW…» визуально совпадает с маркой грузовиков FAW — для собственного логотипа это лишний риск.</div>
-  <div id="list"></div>
+  <h1>ФавАвто / Логотип</h1>
+  <p class="lead">Три новых варианта для сайта спецтехники. Откройте любой из них на главной и переключайте номера внизу экрана.</p>
+  <div id="list"></div><details><summary>Первые пять вариантов</summary><div id="previous"></div></details>
 </div>
 <script src="logos.js"></script>
 <script>
-document.getElementById('list').innerHTML = V.map((v, i) => `<div class="v">
-  <div class="v-head"><b>${i + 1}</b><h2>${v.t}</h2><p>${v.d}</p></div>
+const card = (v, i = V.indexOf(v)) => `<div class="v">
+  <div class="v-head"><b>${i + 1}</b><h2>${v.t}</h2><a href="index.html?logo=${i + 1}">Открыть на сайте ↗</a><p>${v.d}</p></div>
   <div class="v-body">
     <div class="hdr">${logo(v, K, '#66707c', Y, K)}<nav><span>Каталог</span><span>В наличии</span><span>Под заказ</span><span>Портфолио</span></nav><span class="ph">8 800 250-15-98</span><span class="b">Заявка</span></div>
     <div class="tile">${logo(v, K, '#66707c', Y, K)}</div>
     <div class="tile dark">${logo(v, '#fff', '#a9b1bb', Y, K)}</div>
     <div class="tile acc">${logo(v, K, '#3b3000', K, Y, K, Y)}</div>
     <div class="tile ico"><svg viewBox="0 0 40 40">${v.mark(Y, K)}</svg></div>
-  </div></div>`).join('');
+  </div></div>`;
+document.getElementById('list').innerHTML = concepts.map(v => card(v)).join('');
+document.getElementById('previous').innerHTML = V.slice(0,V.indexOf(concepts[0])).map(card).join('');
 </script>
 </body>
 </html>
