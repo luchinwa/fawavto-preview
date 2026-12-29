@@ -27,7 +27,7 @@
     <span class="rate" hidden title="Курс ЦБ РФ, обновляется ежедневно">CNY/RUB <b id="rate">12,18</b></span>
     <a class="top-phone" href="tel:88002501598"><b>8 800 250-15-98</b><small>Пн–Пт 9:00–18:00</small></a>
     <button class="btn btn-acc top-btn" data-mode="call" data-request="">Заказать звонок</button>
-    <button class="burger" id="burger" aria-label="Меню"><i></i><i></i><i></i></button>
+    <button class="burger" id="burger" aria-controls="nav" aria-expanded="false" aria-label="Меню"><i></i><i></i><i></i></button>
   </div>
 </header>
 
@@ -46,14 +46,9 @@
   <div class="wrap foot-note">Информация на сайте, включая цены и характеристики, носит справочный характер и не является публичной офертой (ст. 435, 437 ГК РФ). Цена зависит от комплектации и курса; актуальные условия уточняйте у менеджера. Курс юаня — по данным ЦБ РФ, ориентировочно.<br>Прототип сайта: цены и характеристики — из коммерческих предложений; фото из архива поставленной техники, для примера.</div>
 </footer>
 
-<div class="modal" id="modal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-    <button class="modal-x" data-close aria-label="Закрыть">×</button>
-    <h3 id="mtitle">Заявка на технику</h3>
-    <p class="muted" id="msub">Перезвоним в течение рабочего дня, подберём технику и посчитаем цену.</p>
-    <form class="form" id="mform"></form>
-  </div>
-</div>
+<dialog class="modal" id="modal" aria-labelledby="mtitle">
+  <div class="modal-box"></div>
+</dialog>
 
 <div class="quick">
   <a class="btn btn-line" href="tel:88002501598">Позвонить</a>

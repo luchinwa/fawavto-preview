@@ -229,9 +229,9 @@ function leadbox(title = 'Подберём технику под вашу зад
 function form(what = '', inline = false){
   const opts = ['Подобрать технику', ...M.map(m => m.name), ...ANY.map(a => a[1] + ' — под заказ')];
   return `<form class="form" data-form><small>Предпросмотр формы. Для заказа позвоните <a href="tel:88002501598">8 800 250-15-98</a>.</small>
-    <div class="row"><input name="name" placeholder="Имя" required><input name="phone" type="tel" placeholder="Телефон" required></div>
-    <select name="what">${opts.map(o => `<option${o === what ? ' selected' : ''}>${o}</option>`).join('')}</select>
-    <textarea name="msg" placeholder="Задача, бюджет, сроки"></textarea>
+    <div class="row"><input name="name" autocomplete="name" aria-label="Имя" placeholder="Имя" required><input name="phone" autocomplete="tel" aria-label="Телефон" type="tel" placeholder="Телефон" required></div>
+    <select name="what" aria-label="Выбор техники">${opts.map(o => `<option${o === what ? ' selected' : ''}>${o}</option>`).join('')}</select>
+    <textarea name="msg" aria-label="Задача, бюджет, сроки" placeholder="Задача, бюджет, сроки"></textarea>
     <button class="btn btn-acc">Отправить заявку</button>
     <small>Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</small>
   </form>`;
@@ -304,9 +304,10 @@ function catalog(f = 'all', category = ''){
       `<a href="${link(k,cat)}" class="${!tag && state === k ? 'on' : ''}">${n}<small>${base.filter(m => available(m,k)).length}</small></a>`).join('')}</div>
     <div class="filters kinds">${Object.entries({'':{name:'Все типы'},...CATS}).map(([k,c]) =>
       `<a href="${link(state,k)}" class="${!tag && cat === k ? 'on' : ''}">${c.name}</a>`).join('')}</div>
-    <details class="picks" ${tag ? 'open' : ''}><summary>Популярные подборки</summary>
+    <div class="results-bar"><details class="picks" ${tag ? 'open' : ''}><summary>Популярные подборки</summary>
       <div class="tags">${Object.entries(TAGS).map(([k,x]) => `<a href="#/catalog/${k}" class="${f === k ? 'on' : ''}">${x.n}</a>`).join('')}</div>
     </details>
+    <div class="result-count">${plural(list.length,'модель','модели','моделей')}${cat || tag || state !== 'all' ? '<a href="#/catalog">Сбросить фильтры</a>' : ''}</div></div>
     ${list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<p>С такими условиями моделей нет. <a class="more" href="${link('all',cat)}">Все модели категории</a></p>`}
     <section><div class="sec-head"><div><h2>Нет нужной модели?</h2><p>Привезём под заказ любую спецтехнику — подберём завод, комплектацию и срок</p></div><a class="more" href="#/order">Заказать подбор</a></div></section>
   </div>
@@ -326,8 +327,8 @@ function machine(id){
   `<div class="wrap">
     <div class="mach">
       <div>
-        <button class="gal-main" aria-label="Увеличить фото" data-zoom="${m.imgs[0]}">${img(m.imgs[0], m.name, 'gm')}</button>
-        ${m.imgs.length > 1 ? `<div class="gal-th">${m.imgs.map((i, k) => `<button class="${k ? '' : 'on'}" aria-label="Фото ${k + 1}" data-gal="${i}">${img(i, '')}</button>`).join('')}</div>` : ''}
+        <button class="gal-main" aria-label="Увеличить фото" data-zoom="${m.imgs[0]}">${img(m.imgs[0], m.name, 'gm')}<span class="photo-count" aria-live="polite">1 / ${m.imgs.length}</span></button>
+        ${m.imgs.length > 1 ? `<div class="gal-th">${m.imgs.map((i, k) => `<button class="${k ? '' : 'on'}" aria-label="Фото ${k + 1}" aria-pressed="${k === 0}" data-gal="${i}">${img(i, '')}</button>`).join('')}</div>` : ''}
         ${m.example ? '<p class="muted" style="font-size:14px">Фото для примера — аналогичная техника из поставок.</p>' : ''}
       </div>
       <div class="mach-side">
@@ -343,7 +344,7 @@ function machine(id){
         ${m.note ? `<div class="note" style="margin-top:14px">${m.note}</div>` : ''}
       </div>
     </div>
-    <div class="tabs">${tabs.map(([n], i) => `<button class="${i ? '' : 'on'}" data-tab="${i}">${n}</button>`).join('')}</div>
+    <div class="tabs">${tabs.map(([n], i) => `<button class="${i ? '' : 'on'}" aria-pressed="${i === 0}" data-tab="${i}">${n}</button>`).join('')}</div>
     ${tabs.map(([, h], i) => `<div class="tabp" data-panel="${i}"${i ? ' hidden' : ''}>${h}</div>`).join('')}
     <section><div class="sec-head"><div><h2>Ещё в разделе «${c.name}»</h2></div><a class="more" href="#/catalog/${m.cat}">Все</a></div>
       <div class="grid">${byCat(m.cat).filter(x => x !== m).concat(M.filter(x => x.cat !== m.cat)).slice(0, 3).map(card).join('')}</div></section>
@@ -370,7 +371,7 @@ function portfolio(f = 'all'){
   return phero('Портфолио', 'Портфолио поставок', 'Техника, которую мы привезли из Китая и передали клиентам. Фото с площадок и заводов.') +
   `<div class="wrap">
     <div class="filters"><a href="#/portfolio" class="${f === 'all' ? 'on' : ''}">Все<small>${PF.flatMap(g => g[2]).length}</small></a>${PF.map(([k, n, l]) => `<a href="#/portfolio/${k}" class="${f === k ? 'on' : ''}">${n}<small>${l.length}</small></a>`).join('')}</div>
-    <div class="pf">${items.map(([i, n]) => `<figure data-zoom="${i}">${img(i, n)}<figcaption>${n}</figcaption></figure>`).join('')}</div>
+    <div class="pf">${items.map(([i, n]) => `<figure><button class="pf-zoom" data-zoom="${i}" aria-label="Увеличить фото — ${n}">${img(i, n)}</button><figcaption>${n}</figcaption></figure>`).join('')}</div>
   </div>
   ${leadbox('Нужна такая же техника?')}`;
 }
@@ -391,21 +392,31 @@ function seo(title, desc){
   document.querySelector('meta[name=description]').content = desc;
 }
 
+history.scrollRestoration = 'manual';
+function toggleMenu(open){
+  $('#nav').classList.toggle('open', open);
+  $('#burger').setAttribute('aria-expanded', String(open));
+}
 function route(){
   seo('Спецтехника из Китая в Краснодаре — в наличии и под заказ', 'Автобетононасосы, автовышки, манипуляторы, тралы и погрузчики MGP в наличии в Краснодаре и под заказ из Китая. Цены с НДС, ЭПТС.');
   const [, page = '', arg, category] = location.hash.split('/');
   const pages = {'': home, catalog: () => catalog(arg || 'all', category), m: () => machine(arg), order, portfolio: () => portfolio(arg || 'all'), contacts};
-  $('#app').innerHTML = (pages[page] || home)();
+  $('#app').innerHTML = (Object.hasOwn(pages,page) ? pages[page] : home)();
   const nav = page === 'catalog' && arg === 'stock' ? 'stock' : page === 'm' ? 'catalog' : page;
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
-  $('#nav').classList.remove('open');
-  $('#modal').hidden = true;
+  toggleMenu(false);
+  $('#modal').close();
+  document.querySelectorAll('.filters .on,.tags .on,.nav .on').forEach(el => el.setAttribute('aria-current','true'));
+  document.querySelectorAll('.nav a:not(.on)').forEach(el => el.removeAttribute('aria-current'));
   const quick = $('.quick button');
   const item = page === 'm' && M.find(m => m.id === arg);
   quick.dataset.request = item ? item.id : '';
   quick.dataset.mode = item ? (item.stock ? 'buy' : 'lead') : '';
   quick.textContent = item ? (item.stock ? 'Получить КП' : 'Узнать сроки') : 'Подобрать технику';
-  window.scrollTo({top:0,behavior:'instant'});
+  const saved = history.state;
+  if (saved?.picks && $('.picks')) $('.picks').open = true;
+  window.scrollTo({top:saved?.y || 0,behavior:'instant'});
+  if (saved?.card != null) document.querySelectorAll('.card a')[saved.card]?.focus({preventScroll:true});
 }
 
 const MODES = {buy: 'Запросить коммерческое предложение', visit: 'Запись на осмотр', lead: 'Узнать сроки поставки', call: 'Заказать звонок'};
@@ -415,44 +426,116 @@ function openModal(what, mode){
   $('#modal').classList.remove('lightbox');
   $('.modal-box').innerHTML = `<button class="modal-x" data-close aria-label="Закрыть">×</button>
     <h3 id="mtitle">${MODES[mode] || 'Заявка на технику'}</h3>
-    <p class="muted">${mode === 'call' ? 'Оставьте телефон — перезвоним в течение рабочего дня.' : name || 'Перезвоним в течение рабочего дня, подберём технику и посчитаем цену.'}</p>${mode === 'call' ? `<form class="form" data-form><small>Предпросмотр формы. Для заказа позвоните <a href="tel:88002501598">8 800 250-15-98</a>.</small><input name="name" placeholder="Имя"><input name="phone" type="tel" placeholder="Телефон" required><button class="btn btn-acc">Перезвоните мне</button><small>Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</small></form>` : form(name)}`;
-  $('#modal').hidden = false;
+    <p class="muted">${mode === 'call' ? 'Оставьте телефон — перезвоним в течение рабочего дня.' : name || 'Перезвоним в течение рабочего дня, подберём технику и посчитаем цену.'}</p>${mode === 'call' ? `<form class="form" data-form><small>Предпросмотр формы. Для заказа позвоните <a href="tel:88002501598">8 800 250-15-98</a>.</small><input name="name" autocomplete="name" aria-label="Имя" placeholder="Имя"><input name="phone" autocomplete="tel" aria-label="Телефон" type="tel" placeholder="Телефон" required><button class="btn btn-acc">Перезвоните мне</button><small>Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</small></form>` : form(name)}`;
+  $('#modal').removeAttribute('aria-label');
+  $('#modal').setAttribute('aria-labelledby','mtitle');
+  $('#modal').showModal();
 }
 
+// Keep the current image visible until the next one has loaded.
+const pendingPhotos = new WeakMap();
+async function swapPhoto(target, file, commit, animate){
+  const next = new Image();
+  pendingPhotos.set(target,next);
+  const ready = await new Promise(resolve => {
+    next.onload = () => resolve(true);
+    next.onerror = () => resolve(false);
+    next.src = `img/${file}.jpg`;
+  });
+  if (!ready) return;
+  if (!target.isConnected || pendingPhotos.get(target) !== next) return;
+  const previous = target.parentNode.querySelector('.previous-photo');
+  previous?.remove();
+  if (animate && target.complete && target.naturalWidth && target.src !== next.src &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const old = target.cloneNode(false);
+    old.alt = '';
+    old.classList.add('previous-photo');
+    old.setAttribute('aria-hidden','true');
+    target.after(old);
+    const fade = old.animate([{opacity:1},{opacity:0}],{
+      duration:200, easing:getComputedStyle(target).getPropertyValue('--ease-out').trim()
+    });
+    fade.onfinish = fade.oncancel = () => old.remove();
+  }
+  target.src = next.src;
+  commit();
+}
 document.addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#/"]');
+  if (link && !link.hasAttribute('data-request') && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+    toggleMenu(false);
+    if (link.hash !== location.hash) {
+      const card = [...document.querySelectorAll('.card a')].indexOf(link);
+      history.replaceState({y:scrollY, card, picks:!!$('.picks')?.open},'');
+    }
+  }
   const arrow = e.target.closest('[data-step]');
   if (arrow){
-    const scene = $('.scene');
+    const scene = $('.scene:not(.previous-photo)');
     const i = (Number(scene.dataset.index || 0) + Number(arrow.dataset.step) + showcase.length) % showcase.length;
     const [file, name, cat] = showcase[i];
     scene.dataset.index = i;
-    scene.src = `img/${file}.jpg`;
-    scene.alt = name;
-    const link = $('.show-controls a');
-    link.href = '#/catalog/' + cat;
-    link.textContent = name;
+    swapPhoto(scene,file,() => {
+      scene.alt = name;
+      const caption = $('.show-controls a');
+      caption.href = '#/catalog/' + cat;
+      caption.textContent = name;
+    },e.detail > 0);
     return;
   }
   const r = e.target.closest('[data-request]');
   if (r){ e.preventDefault(); openModal(r.dataset.request, r.dataset.mode); return; }
   const tb = e.target.closest('[data-tab]');
-  if (tb){ document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b === tb)); document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tb.dataset.tab); return; }
-  const g = e.target.closest('[data-gal]');
-  if (g){ $('.gal-main').dataset.zoom = g.dataset.gal; $('.gm').src = `img/${g.dataset.gal}.jpg`; document.querySelectorAll('[data-gal]').forEach(b => b.classList.toggle('on', b === g)); return; }
-  const z = e.target.closest('[data-zoom]');
-  if (z){ $('#modal').classList.add('lightbox'); $('.modal-box').innerHTML = `<button class="modal-x" data-close style="color:#fff">×</button>${img(z.dataset.zoom, '')}`; $('#modal').hidden = false; return; }
-  if (e.target.matches('[data-close]') || e.target.id === 'modal'){
-    $('#modal').hidden = true;
+  if (tb){
+    document.querySelectorAll('[data-tab]').forEach(b => {
+      b.classList.toggle('on', b === tb);
+      b.setAttribute('aria-pressed',String(b === tb));
+    });
+    document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tb.dataset.tab);
     return;
   }
-  if (e.target.closest('#burger')) $('#nav').classList.toggle('open');
+  const g = e.target.closest('[data-gal]');
+  if (g){
+    swapPhoto($('.gm'),g.dataset.gal,() => {
+      $('.gal-main').dataset.zoom = g.dataset.gal;
+      const thumbs = [...document.querySelectorAll('[data-gal]')];
+      thumbs.forEach(b => {
+        b.classList.toggle('on', b === g);
+        b.setAttribute('aria-pressed',String(b === g));
+      });
+      $('.photo-count').textContent = `${thumbs.indexOf(g)+1} / ${thumbs.length}`;
+    },e.detail > 0);
+    return;
+  }
+  const z = e.target.closest('[data-zoom]');
+  if (z){
+    const modal = $('#modal');
+    modal.classList.add('lightbox');
+    modal.removeAttribute('aria-labelledby');
+    modal.setAttribute('aria-label','Просмотр фотографии');
+    $('.modal-box').innerHTML = `<button class="modal-x" data-close aria-label="Закрыть">×</button>${img(z.dataset.zoom,'')}`;
+    $('.modal-box img').alt = z.querySelector('img')?.alt || 'Фото техники';
+    modal.showModal();
+    return;
+  }
+  if (e.target.matches('[data-close]') || e.target.id === 'modal'){
+    $('#modal').close();
+    return;
+  }
+  if (e.target.closest('#burger')) toggleMenu(!$('#nav').classList.contains('open'));
 });
 document.addEventListener('submit', e => {
   if (!e.target.matches('[data-form]')) return;
   e.preventDefault();
   e.target.innerHTML = '<div class="ok">Заявка не отправлена. Для связи позвоните <a href="tel:88002501598">8 800 250-15-98</a>.<br><small style="color:inherit;font-weight:400">Прототип: отправка заявок будет настроена после выбора канала.</small></div>';
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').hidden = true; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#modal').open && $('#nav').classList.contains('open')){
+    toggleMenu(false);
+    $('#burger').focus();
+  }
+});
 // Параметр ?logo=N сохраняет прямые ссылки на старые и новые варианты.
 function setLogo(i){
   document.querySelectorAll('[data-logo]').forEach(el => el.innerHTML = siteLogo(V[i], el.dataset.logo === '1'));
@@ -481,6 +564,7 @@ window.addEventListener('hashchange', route);
 route();
 fetch('https://www.cbr-xml-daily.ru/daily_json.js').then(r => r.json()).then(j => {
   const c = j.Valute.CNY;
+  if (!Number.isFinite(c.Value / c.Nominal) || c.Value / c.Nominal <= 0 || !Number.isFinite(Date.parse(j.Date))) return;
   RATE = {v: c.Value / c.Nominal, d: new Date(j.Date).toLocaleDateString('ru-RU')};
   // обновляем суммы на странице без перерисовки
   document.querySelectorAll('[data-rub]').forEach(el => el.textContent = '≈ ' + fmtRub(el.dataset.rub * RATE.v));
