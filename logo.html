@@ -39,16 +39,35 @@ summary{padding:16px 0}
 .tile svg{min-width:0}
 @media(max-width:1030px){.hdr nav,.hdr .b{display:none}.hdr{justify-content:space-between}}
 @media(max-width:600px){.hdr{display:none}.v-head a{font-size:14px}.v-head{padding:16px;gap:8px}.tile{padding:16px 8px;min-height:96px}}
+.assets{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 24px 24px}
+.assets a{color:var(--ink);font-weight:700;font-size:14px;background:var(--bg);padding:9px 12px;border-radius:8px}
+.assets a:hover{background:var(--acc)}
+.assets img{display:block}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>ФавАвто / Логотип</h1>
-  <p class="lead">Три новых варианта для сайта спецтехники. Откройте любой из них на главной и переключайте номера внизу экрана.</p>
+  <p class="lead">На сайте используется «Тяга». Ниже можно скачать логотип и сравнить его с другими вариантами в шапке сайта.</p>
   <div id="list"></div><details><summary>Первые пять вариантов</summary><div id="previous"></div></details>
 </div>
 <script src="logos.js"></script>
 <script>
+const primary = concepts[0];
+const vector = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+const icon = favicon(primary);
+const avatar = vector(`<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="${Y}"/><g transform="translate(3 3) scale(.85)">${primary.mark(Y,K)}</g></svg>`);
+const assets = `<div class="assets">
+  <img src="${icon}" width="16" height="16" alt="">
+  <img src="${icon}" width="32" height="32" alt="">
+  <img src="${avatar}" width="48" height="48" style="border-radius:50%" alt="">
+  <strong>Скачать SVG</strong>
+  <a href="${vector(siteLogo(primary,false))}" download="fawavto.svg">Для светлого фона</a>
+  <a href="${vector(siteLogo(primary,true))}" download="fawavto-white.svg">Для тёмного фона</a>
+  <a href="${icon}" download="fawavto-icon.svg">Иконка</a>
+  <a href="${avatar}" download="fawavto-avatar.svg">Аватар</a>
+</div>`;
 const card = (v, i = V.indexOf(v)) => `<div class="v">
   <div class="v-head"><b>${i + 1}</b><h2>${v.t}</h2><a href="index.html?logo=${i + 1}">Открыть на сайте ↗</a><p>${v.d}</p></div>
   <div class="v-body">
@@ -57,7 +76,7 @@ const card = (v, i = V.indexOf(v)) => `<div class="v">
     <div class="tile dark">${logo(v, '#fff', '#a9b1bb', Y, K)}</div>
     <div class="tile acc">${logo(v, K, '#3b3000', K, Y, K, Y)}</div>
     <div class="tile ico"><svg viewBox="0 0 40 40">${v.mark(Y, K)}</svg></div>
-  </div></div>`;
+  </div>${v === primary ? assets : ''}</div>`;
 document.getElementById('list').innerHTML = concepts.map(v => card(v)).join('');
 document.getElementById('previous').innerHTML = V.slice(0,V.indexOf(concepts[0])).map(card).join('');
 </script>

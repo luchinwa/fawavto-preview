@@ -9,12 +9,20 @@ const glyphs = {
   Т:'M0 0H19V5.5H12.5V20H6.5V5.5H0Z',
   О:'M4 0H16L20 4V16L16 20H4L0 16V4ZM6 5V15H14V5Z'
 };
-const lettering = (word, offsets, color) => [...word].map((c,i) =>
-  `<path transform="translate(${offsets[i]} 0)" fill="${color}" fill-rule="evenodd" d="${glyphs[c]}"/>`).join('');
+// Индивидуальное начертание «Тяги». Внутренние срезы повторяют внешние.
+const traction = {
+  Ф:'M9.25 -1H14.75V1.5H20L24 5.5V14.5L20 18.5H14.75V21H9.25V18.5H4L0 14.5V5.5L4 1.5H9.25ZM9.25 6H6.75L5.5 7.25V12.75L6.75 14H9.25ZM14.75 6V14H17.25L18.5 12.75V7.25L17.25 6Z',
+  А:'M0 20L6.4 0H14.6L21 20H14.8L13.7 16H7.3L6.2 20ZM8.4 11.6H12.6L10.5 4.4Z',
+  В:'M0 0H16L19.25 3.25V7.6L17 9.85L20 12.5V16.5L16.5 20H0ZM5.8 4.4V8H12.7L13.5 7.2V5.2L12.7 4.4ZM5.8 12V15.6H13.3L14.1 14.8V12.8L13.3 12Z',
+  Т:'M0 0H19L17.4 5.3H12.5V20H6.5V5.3H0Z',
+  О:'M4 0H16L20 4V16L16 20H4L0 16V4ZM7.2 5L5.9 6.3V13.7L7.2 15H12.8L14.1 13.7V6.3L12.8 5Z'
+};
+const lettering = (word, offsets, color, face=glyphs) => [...word].map((c,i) =>
+  `<path transform="translate(${offsets[i]} 0)" fill="${color}" fill-rule="evenodd" d="${face[c]}"/>`).join('');
 const concepts = [
-  {t:'Тяга', d:'Наклонные буквы и жёлтая плашка напоминают маркировку на борту машины.', w:170, noMark:true,
-   mark:(bg,fg)=>`<path fill="${bg}" d="M6 3H40L34 37H0Z"/><g transform="translate(9 10) skewX(-9)">${lettering('Ф',[0],fg)}</g>`,
-   word:(f,s,a=Y,ai=K)=>`<g transform="translate(6 10) skewX(-10)"><path fill="${a}" d="M-1 -7H75V27H-1Z"/>${lettering('ФАВ',[2,27,50],ai)}${lettering('АВТО',[79,102,124,145],f)}</g>`},
+  {t:'Тяга', d:'Основной логотип ФавАвто. Для маленьких иконок и аватаров используется отдельная буква Ф.', w:171, noMark:true,
+   mark:(bg,fg)=>`<path fill="${bg}" d="M6 2H40L34 38H0Z"/><path fill="${fg}" fill-rule="evenodd" transform="translate(7.7 8) skewX(-10) scale(1.2)" d="M9 0H15V2H20L24 6V14L20 18H15V20H9V18H4L0 14V6L4 2H9ZM5 6V14H9V6ZM15 6V14H19V6Z"/>`,
+   word:(f,s,a=Y,ai=K)=>`<g transform="translate(6 10) skewX(-10)"><path fill="${a}" d="M-1 -7H76V27H-1Z"/>${lettering('ФАВ',[4.5,28.5,50.75],ai,traction)}${lettering('АВТО',[80,102.25,124,144],f,traction)}</g>`},
   {t:'ФА', d:'Буквы объединены общей перекладиной. Знак можно использовать отдельно на технике и в иконке сайта.', w:172,
    mark:(bg,fg)=>`<path fill="${bg}" d="M0 8L8 0H40V32L32 40H0Z"/><path fill="${fg}" fill-rule="evenodd" d="M11 7H16V10H19L23 14V22L19 26H16V32H11V26H8L4 22V14L8 10H11ZM9 15V21H11V15ZM16 15V21H18V15Z"/><path fill="${fg}" d="M18 32L26 8H31L38 32H32L28.5 16L24 32ZM23 23H33V27H23Z"/>`,
    word:f=>`<g transform="translate(47 12) scale(.785 .8)">${lettering('ФАВАВТО',[0,26,49,71,94,116,137],f)}</g>`},
